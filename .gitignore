@@ -1,0 +1,8 @@
+.venv/
+.env
+*.db
+*.sqlite*
+__pycache__/
+.pytest_cache/
+artifacts/private/
+.DS_Store
