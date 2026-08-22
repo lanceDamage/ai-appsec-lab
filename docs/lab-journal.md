@@ -10,3 +10,13 @@ Problem or surprise: error with syntax
 Next action: 
 Commit: remaining files
 Knowledge-base note or concept linked:
+
+## 2026-08-2122 — Lab 2
+
+the Where × How × Why concept;
+   - one cross-layer attack relationship;
+   - the most important security claim;
+   - its falsifying observation;
+   - one remaining limitation.
+
+   
