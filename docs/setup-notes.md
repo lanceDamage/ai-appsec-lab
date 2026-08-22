@@ -34,3 +34,5 @@ the requests maps to the DRG User Interaction layer,
 the three functions map to the Application layer, 
 the generated `run_id` maps to the foundation of the Observability plane.
 
+## verification notes
+manually ran test and unit test scripts from fresh terminal after deactivating .venv and then restarting it
