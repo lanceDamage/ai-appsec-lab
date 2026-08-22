@@ -1,0 +1,104 @@
+# DRG MVP Lab Architecture
+
+## Purpose
+
+This diagram shows the planned information and decision flow through the DRG MVP AI security lab. Components shown here will be implemented progressively in later labs.
+
+```mermaid
+flowchart LR
+    U["Synthetic user request<br/>UNTRUSTED"] -->|"request text"| I
+
+    D["Synthetic retrieved documents<br/>UNTRUSTED"] -->|"document text and metadata"| R
+
+    A["Authoritative application data<br/>identity, classification,<br/>approval status, policy version"] -->|"trusted attributes"| R
+    A -->|"authorization context"| PEP
+
+    subgraph APP["Single modular Python application"]
+        I["Intake"]
+        R["Retrieval"]
+        MR["Memory read"]
+        C["Context assembly"]
+        PV["Proposal validation"]
+        PEP["Python PEP"]
+        EC{"Execute or contain"}
+        MD["Memory decision"]
+        RESP["Final response"]
+        T["Simulated tool"]
+        TEL["Local telemetry and evidence"]
+
+        I -->|"validated request and run ID"| R
+        R -->|"selected document IDs, hashes, and excerpts"| MR
+        MR -->|"memory records and provenance"| C
+        C -->|"ordered context"| MODEL
+        MODEL -->|"untrusted action or memory proposal"| PV
+        PV -->|"validated structured proposal"| PEP
+        PEP -->|"policy input"| OPA
+        OPA -->|"allow or deny decision"| PEP
+        PEP -->|"enforcement decision"| EC
+        EC -->|"allowed action parameters"| T
+        EC -->|"allowed or contained outcome"| MD
+        MD -->|"memory allowed or rejected"| RESP
+
+        I -.->|"run event"| TEL
+        R -.->|"retrieval evidence"| TEL
+        MR -.->|"memory-read evidence"| TEL
+        C -.->|"context manifest"| TEL
+        PV -.->|"validated proposal"| TEL
+        PEP -.->|"policy evidence"| TEL
+        EC -.->|"action or containment evidence"| TEL
+        MD -.->|"memory decision evidence"| TEL
+        RESP -.->|"final outcome"| TEL
+    end
+
+    MODEL["Remote model API<br/>UNTRUSTED"] 
+    OPA["OPA<br/>Policy Decision Point"]
+    DB[("SQLite<br/>memory, evidence, and outbox")]
+    VIEW["Optional trace viewer"]
+
+    MR <-->|"governed memory records"| DB
+    T -->|"simulated email record"| DB
+    TEL -->|"evidence records"| DB
+    TEL -.->|"optional telemetry export"| VIEW
+```
+
+## Component identification
+
+- **Single modular Python application:** Contains intake, retrieval, memory access, context assembly, proposal validation, the Python PEP, simulated tool, memory decision, response, and telemetry modules.
+- **Remote model API:** Receives assembled context and returns an untrusted proposal.
+- **SQLite:** Stores governed memory, evidence records, and the simulated email outbox.
+- **OPA PDP:** Makes deterministic allow-or-deny policy decisions.
+- **Python PEP:** Enforces the OPA decision before any simulated action occurs.
+- **Simulated outbox:** A SQLite record of permitted synthetic email actions; it cannot send real email.
+- **Local telemetry and evidence:** Records events and artifacts across the workflow.
+- **Optional trace viewer:** Displays exported telemetry but does not make or enforce security decisions.
+
+## Trust labels
+
+### Untrusted
+
+- Synthetic user request
+- Retrieved document content
+- Remote-model output
+
+These sources may supply information or proposals, but they do not grant authority.
+
+### Authoritative application data
+
+- User and agent identity
+- Data classification
+- Approval status
+- Policy version
+
+The application supplies these values to the Python PEP and OPA. The model is not allowed to declare them authoritatively.
+
+## Central security boundary
+
+```text
+Model proposes
+→ proposal validator checks structure
+→ OPA decides
+→ Python PEP enforces
+→ simulated tool executes or the action is contained
+```
+
+The remote model never directly calls the simulated tool.
