@@ -24,5 +24,13 @@ Secret-ignore verification must be completed immediately after Git initializatio
 
 ## git
 git was initiated and no remote github connection was established.
+commit identifier was beb1625
 
+## hello world and unit test
+python functions defined and scripts compiled to return hello world
+unique uuids created
+unit test created and tested
+the requests maps to the DRG User Interaction layer, 
+the three functions map to the Application layer, 
+the generated `run_id` maps to the foundation of the Observability plane.
 
