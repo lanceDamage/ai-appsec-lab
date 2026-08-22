@@ -34,5 +34,17 @@ the requests maps to the DRG User Interaction layer,
 the three functions map to the Application layer, 
 the generated `run_id` maps to the foundation of the Observability plane.
 
-## verification notes
-manually ran test and unit test scripts from fresh terminal after deactivating .venv and then restarting it
+## Verification notes
+
+- Manually ran the application and unit tests from a fresh terminal after deactivating and reactivating `.venv`.
+- I was initially confused when `git status --short` displayed uncommitted files. I learned that Git reports unstaged and untracked files separately from committed files.
+- Added `*.egg-info/` and `.venv-check/` to `.gitignore`.
+
+## 2026-08-22 — Lab 2 progress
+
+Completed the Lab 2 architecture, threat-model, and DRG-mapping documents.
+
+Created local commit `1463aac` with the message `Map DRG architecture and risks`.
+
+Next step: complete the Lab 2 journal entry and acceptance-test review before beginning Lab 3.
+
