@@ -48,3 +48,23 @@ Created local commit `1463aac` with the message `Map DRG architecture and risks`
 
 Next step: complete the Lab 2 journal entry and acceptance-test review before beginning Lab 3.
 
+## Working on Lab 3, Task 1
+
+Received error message when importing LangGraph:
+
+(.venv) heathnieddu@Mac drg-mvp-ai-security-lab % python -c "import langgraph; print('LangGraph import succeeded')"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import langgraph; print('LangGraph import succeeded')
+    ^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'langgraph'
+
+Resolved: skipped over install
+
+Successful import.
+
+## 2026-10-07 - Lab 3 Progress
+
+Task 1: Conducted initial checks to verify installation. 
+  Used this installation command: python -m pip install langgraph
+Task 2: Verified version and pinned it in .toml as Version 1.2.11

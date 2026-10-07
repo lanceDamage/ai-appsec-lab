@@ -19,4 +19,14 @@ the Where × How × Why concept;
    - its falsifying observation;
    - one remaining limitation.
 
+## 2026-10-07 - Lab 3 Unit 1
+
+Explain the difference:
+   - Python function: A reusable block of code that performs a task, optionally accepting inputs and returning a result. 
+   - a graph node: A connection that determines which node runs next. For example, intake → safe_response. Later, conditional edges will select a path based on state.
+   - an edge: a maniputable point in a graph process
+   - a compiled graph: A graph definition prepared as an executable workflow. Compilation connects and checks its structure; it does not run the workflow.
+   - an invocation: One execution of the compiled graph with supplied input state.
+  
+
    

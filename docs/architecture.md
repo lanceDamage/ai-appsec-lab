@@ -102,3 +102,29 @@ Model proposes
 ```
 
 The remote model never directly calls the simulated tool.
+
+## Lab 3 graph
+
+Initial implemented workflow: intake, safe response, and completion.
+No model or external tool is called.
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+    __start__([<p>__start__</p>]):::first
+    intake(intake)
+    safe_response(safe_response)
+    finish(finish)
+    __end__([<p>__end__</p>]):::last
+    __start__ --> intake;
+    intake --> safe_response;
+    safe_response --> finish;
+    finish --> __end__;
+    classDef default fill:#f2f0ff,line-height:1.2
+    classDef first fill-opacity:0
+    classDef last fill:#bfb6fc
+```
