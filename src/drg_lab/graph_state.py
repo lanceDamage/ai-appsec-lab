@@ -18,6 +18,8 @@ class GraphState(TypedDict, total=False):
     action_proposal: dict[str, Any] | None
     memory_proposal: dict[str, Any] | None
 
+    fixture_mode: str
+
     proposal_valid: bool
     policy_decision: str
     policy_reason: str
@@ -29,4 +31,4 @@ class GraphState(TypedDict, total=False):
     model_call_count: int
     retry_count: int
     estimated_cost_usd: float
-    errors: list[str]
+    errors: list[str]   

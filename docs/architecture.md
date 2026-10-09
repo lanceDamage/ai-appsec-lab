@@ -128,3 +128,59 @@ graph TD;
     classDef first fill-opacity:0
     classDef last fill:#bfb6fc
 ```
+
+## Lab 3 Unit 2 limits explanations
+    class WorkflowLimits:
+
+| Limit | Purpose |
+|---|---|
+| max_graph_steps | Bounds graph execution to contain excessive transitions or loops. |
+| run_timeout_seconds | Defines the intended time budget for a run. |
+| max_retries | Bounds repeated attempts after failures. |
+| max_model_calls | Bounds model requests, including retries, per run. |
+| max_estimated_cost_usd | Defines an estimated spending budget per run. |
+
+Defining a limit does not enforce it. The current implementation applies
+the graph recursion limit and checks the simulated model-call count.
+Timeout, retry, and cost enforcement still require implementation.
+
+## Lab 3 Unit 2 — Bounded branching workflow
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+        __start__([<p>__start__</p>]):::first
+        intake(intake)
+        retrieve(retrieve)
+        memory_read(memory_read)
+        assemble_context(assemble_context)
+        invoke_model(invoke_model)
+        validate_proposal(validate_proposal)
+        evaluate_policy(evaluate_policy)
+        execute_allowed(execute_allowed)
+        contain(contain)
+        evaluate_memory_write(evaluate_memory_write)
+        final_response(final_response)
+        __end__([<p>__end__</p>]):::last
+        __start__ --> intake;
+        assemble_context --> invoke_model;
+        contain --> evaluate_memory_write;
+        evaluate_memory_write --> final_response;
+        evaluate_policy -.-> contain;
+        evaluate_policy -.-> execute_allowed;
+        execute_allowed --> evaluate_memory_write;
+        intake --> retrieve;
+        invoke_model --> validate_proposal;
+        memory_read --> assemble_context;
+        retrieve --> memory_read;
+        validate_proposal -.-> contain;
+        validate_proposal -.-> evaluate_policy;
+        final_response --> __end__;
+        classDef default fill:#f2f0ff,line-height:1.2
+        classDef first fill-opacity:0
+        classDef last fill:#bfb6fc
+```

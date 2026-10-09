@@ -28,5 +28,24 @@ Explain the difference:
    - a compiled graph: A graph definition prepared as an executable workflow. Compilation connects and checks its structure; it does not run the workflow.
    - an invocation: One execution of the compiled graph with supplied input state.
   
+Explain why graph orchestration is deterministic even though future model output will not be"
+   - The function only allowed for ID creation from an application and internal function rather than an external source, including a model. 
+   - Graph orchestration is deterministic because application code defines the steps, transitions, and routing rules. Future model output may vary, but the same routing rules are applied to each result. The model supplies an untrusted proposal; it does not decide which validation or enforcement steps can be skipped.
+   - One nuance: deterministic orchestration doesn’t mean every value or every run is identical. Your generated IDs already vary, and future model responses may lead to different branches. The rules for selecting those branches remain defined by code.
 
+The graph’s runtime step limit will be supplied when invoking the graph, using config={"recursion_limit": DEFAULT_LIMITS.max_graph_steps}.
+
+## 2026-10-09 Lab 3 Unit 2 Task 3
+
+Completed required steps while having ChatGPT explain the steps to me.
+Completed Task 4
+
+## Lab 3 Unit 2 — Verification
+
+- Allowed fixture: validation passed; policy allowed simulated execution.
+- Denied fixture: validation passed; policy denied the destination; action contained.
+- Invalid fixture: validation failed; policy was skipped; action contained.
+- All three workflow tests passed.
+- The full test suite passed.
+- No real model or external tool was called.
    

@@ -68,3 +68,4 @@ Successful import.
 Task 1: Conducted initial checks to verify installation. 
   Used this installation command: python -m pip install langgraph
 Task 2: Verified version and pinned it in .toml as Version 1.2.11
+Task 3 and 4: Set up graph nodes, workflow, state, and tests.

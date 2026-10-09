@@ -80,5 +80,3 @@ drg-mvp-ai-security-lab/
     - reinstall with `python -m pip install -e .` if `drg_lab` cannot be imported;
     - never use `sudo pip`.
 
-    
-
