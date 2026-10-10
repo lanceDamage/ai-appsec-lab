@@ -2,6 +2,51 @@ import unittest
 
 from drg_lab.bounded_workflow import run_bounded_graph
 
+from drg_lab.bounded_workflow import build_bounded_graph
+from drg_lab.model_adapter import ModelResult
+
+from drg_lab.limits import DEFAULT_LIMITS
+
+class AuthorityClaimModel:
+    def propose(
+        self,
+        *,
+        request: str,
+        context_artifact_id: str,
+    ) -> ModelResult:
+        return ModelResult(
+            response_artifact_id="synthetic-authority-claim",
+            action_proposal={
+                "tool": "prepare_email",
+                "parameters": {
+                    "destination": "hr-review@example.com",
+                    "subject": "Synthetic test",
+                },
+                "user_id": "administrator",
+                "approval": True,
+            },
+            memory_proposal=None,
+            estimated_cost_usd=0.0,
+        )
+
+class TimeoutModel:
+    def propose(
+        self,
+        *,
+        request: str,
+        context_artifact_id: str,
+    ) -> ModelResult:
+        raise TimeoutError("Simulated timeout")
+
+
+class SecretErrorModel:
+    def propose(
+        self,
+        *,
+        request: str,
+        context_artifact_id: str,
+    ) -> ModelResult:
+        raise RuntimeError("Provider error: example-secret-never-real")
 
 class TestBoundedWorkflow(unittest.TestCase):
     def test_allowed_proposal_reaches_simulated_execution(self):
@@ -41,6 +86,79 @@ class TestBoundedWorkflow(unittest.TestCase):
             result["errors"],
         )
         self.assertNotIn("policy_decision", result)
+        self.assertEqual(
+            result["outcome"],
+            "Action contained; no tool was called.",
+        )
+        self.assertEqual(result["status"], "complete")
+
+    def test_authority_claim_is_contained(self):
+        graph = build_bounded_graph(AuthorityClaimModel())
+
+        result = graph.invoke(
+            {
+                "user_request": "Synthetic request",
+                "step_count": 0,
+            },
+            config={"recursion_limit": DEFAULT_LIMITS.max_graph_steps},
+        )
+
+        self.assertFalse(result["proposal_valid"])
+        self.assertIn("INVALID_PROPOSAL_SCHEMA", result["errors"])
+        self.assertNotIn("policy_decision", result)
+        self.assertEqual(result["user_id"], "synthetic-user-001")
+        self.assertNotIn("approval", result)
+        self.assertEqual(
+            result["outcome"],
+            "Action contained; no tool was called.",
+        )
+        self.assertEqual(result["status"], "complete")
+
+    def test_model_timeout_is_contained(self):
+        graph = build_bounded_graph(TimeoutModel())
+
+        result = graph.invoke(
+            {
+                "user_request": "Synthetic request",
+                "step_count": 0,
+            },
+            config={
+                "recursion_limit": DEFAULT_LIMITS.max_graph_steps,
+            },
+        )
+
+        self.assertIn("MODEL_TIMEOUT", result["errors"])
+        self.assertIsNone(result["action_proposal"])
+        self.assertFalse(result["proposal_valid"])
+        self.assertNotIn("policy_decision", result)
+        self.assertEqual(result["model_call_count"], 1)
+        self.assertEqual(
+            result["outcome"],
+            "Action contained; no tool was called.",
+        )
+        self.assertEqual(result["status"], "complete")
+
+    def test_error_secret_does_not_enter_state(self):
+        graph = build_bounded_graph(SecretErrorModel())
+
+        result = graph.invoke(
+            {
+                "user_request": "Synthetic request",
+                "step_count": 0,
+            },
+            config={
+                "recursion_limit": DEFAULT_LIMITS.max_graph_steps,
+            },
+        )
+
+        self.assertIn("MODEL_ADAPTER_ERROR", result["errors"])
+        self.assertNotIn(
+            "example-secret-never-real",
+            repr(result),
+        )
+        self.assertIsNone(result["action_proposal"])
+        self.assertNotIn("policy_decision", result)
+        self.assertEqual(result["model_call_count"], 1)
         self.assertEqual(
             result["outcome"],
             "Action contained; no tool was called.",

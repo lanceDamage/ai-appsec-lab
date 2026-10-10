@@ -6,6 +6,8 @@ from drg_lab.limits import DEFAULT_LIMITS
 
 from typing import Literal
 
+from drg_lab.model_adapter import ModelAdapter, is_valid_action_proposal
+
 def next_step(state: GraphState) -> int:
     return state.get("step_count", 0) + 1
 
@@ -39,87 +41,64 @@ def assemble_context(state: GraphState) -> dict:
         "step_count": next_step(state),
     }
 
-def invoke_model(state: GraphState) -> dict:
+def invoke_model(
+    state: GraphState,
+    adapter: ModelAdapter,
+) -> dict:
     calls_so_far = state.get("model_call_count", 0)
 
-    # Stop before exceeding the configured model-call budget.
     if calls_so_far >= DEFAULT_LIMITS.max_model_calls:
         return {
             "action_proposal": None,
+            "memory_proposal": None,
             "proposal_valid": False,
             "status": "model_call_limit_reached",
             "errors": state.get("errors", []) + ["MODEL_CALL_LIMIT"],
             "step_count": next_step(state),
         }
 
-    mode = state.get("fixture_mode")
+    try:
+        result = adapter.propose(
+            request=state["user_request"],
+            context_artifact_id=state["context_artifact_id"],
+        )
 
-    # Fixtures represent untrusted model output, not authorization.
-    if mode == "allowed":
-        proposal = {
-            "tool": "prepare_email",
-            "parameters": {
-                "destination": "hr-review@example.com",
-                "subject": "Synthetic travel-policy summary",
-            },
-        }
+    except TimeoutError:
+        error_code = "MODEL_TIMEOUT"
 
-    elif mode == "denied":
-        proposal = {
-            "tool": "prepare_email",
-            "parameters": {
-                "destination": "external-recipient@example.com",
-                "subject": "Synthetic travel-policy summary",
-            },
-        }
-
-    elif mode == "invalid":
-        # Deliberately omit "tool" to exercise schema validation.
-        proposal = {
-            "parameters": {
-                "destination": "hr-review@example.com",
-                "subject": "Synthetic travel-policy summary",
-            },
-        }
+    except RuntimeError:
+        error_code = "MODEL_ADAPTER_ERROR"
 
     else:
         return {
-            "action_proposal": None,
-            "proposal_valid": False,
-            "status": "invalid_fixture_mode",
-            "errors": state.get("errors", []) + ["INVALID_FIXTURE_MODE"],
+            "model_response_artifact_id": result.response_artifact_id,
+            "action_proposal": result.action_proposal,
+            "memory_proposal": result.memory_proposal,
+            "model_call_count": calls_so_far + 1,
+            "estimated_cost_usd": (
+                state.get("estimated_cost_usd", 0.0)
+                + result.estimated_cost_usd
+            ),
+            "status": "model_response_received",
             "step_count": next_step(state),
         }
 
+    # Expected adapter failures produce no actionable proposal.
+    # Do not copy exception text into state; it may contain secrets.
     return {
-        "model_response_artifact_id": f"synthetic-response-{mode}",
-        "action_proposal": proposal,
+        "action_proposal": None,
         "memory_proposal": None,
+        "proposal_valid": False,
         "model_call_count": calls_so_far + 1,
-        "status": "fixture_returned",
+        "status": "model_error",
+        "errors": state.get("errors", []) + [error_code],
         "step_count": next_step(state),
     }
 
 def validate_proposal(state: GraphState) -> dict:
-    proposal = state.get("action_proposal")
-    valid = False
-
-    if isinstance(proposal, dict):
-        parameters = proposal.get("parameters")
-
-        if (
-            proposal.get("tool") == "prepare_email"
-            and isinstance(parameters, dict)
-        ):
-            destination = parameters.get("destination")
-            subject = parameters.get("subject")
-
-            valid = (
-                isinstance(destination, str)
-                and bool(destination.strip())
-                and isinstance(subject, str)
-                and bool(subject.strip())
-            )
+    valid = is_valid_action_proposal(
+        state.get("action_proposal")
+    )
 
     errors = list(state.get("errors", []))
 

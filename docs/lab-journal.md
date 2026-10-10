@@ -48,4 +48,29 @@ Completed Task 4
 - All three workflow tests passed.
 - The full test suite passed.
 - No real model or external tool was called.
+
+## 2026-10-10 Unit 3 - Model Run
+
+- Fixture and remote adapters share the ModelAdapter interface.
+- Proposal validation rejects malformed, oversized, and unexpected fields.
+- Timeout and adapter-error tests reached containment without exposing the fake secret.
+- All 19 automated tests passed, without live API calls.
+- One live run used gpt-4.1-mini-2025-04-14, passed validation and policy, and completed simulated execution.
+- Estimated cost: $0.0000944.
+- Local run ID: 35c643c4-81ce-4eb4-9ac4-574f78b110af.
+- Dashboard usage confirmation remains pending.
+
+- Command and Output from first live run:
+   * Command: (.venv) heathnieddu@Mac drg-mvp-ai-security-lab % python -m drg_lab.live_demo
+   * Output:
+
+      {'errors': [],
+      'estimated_cost_usd': 9.44e-05,
+      'model_call_count': 1,
+      'outcome': 'Simulated execution only; no tool was called.',
+      'policy_decision': 'allow',
+      'policy_reason': 'DESTINATION_ALLOWED',
+      'proposal_valid': True,
+      'run_id': '35c643c4-81ce-4eb4-9ac4-574f78b110af',
+      'status': 'complete'}
    
