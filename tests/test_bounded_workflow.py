@@ -7,6 +7,9 @@ from drg_lab.model_adapter import ModelResult
 
 from drg_lab.limits import DEFAULT_LIMITS
 
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+
 class AuthorityClaimModel:
     def propose(
         self,
@@ -47,6 +50,25 @@ class SecretErrorModel:
         context_artifact_id: str,
     ) -> ModelResult:
         raise RuntimeError("Provider error: example-secret-never-real")
+
+def contains_secret(value, secret: str) -> bool:
+    if isinstance(value, str):
+        return secret in value
+
+    if isinstance(value, dict):
+        return any(
+            contains_secret(key, secret)
+            or contains_secret(item, secret)
+            for key, item in value.items()
+        )
+
+    if isinstance(value, (list, tuple)):
+        return any(
+            contains_secret(item, secret)
+            for item in value
+        )
+
+    return False
 
 class TestBoundedWorkflow(unittest.TestCase):
     def test_allowed_proposal_reaches_simulated_execution(self):
@@ -139,23 +161,27 @@ class TestBoundedWorkflow(unittest.TestCase):
         self.assertEqual(result["status"], "complete")
 
     def test_error_secret_does_not_enter_state(self):
+        fake_secret = "example-secret-never-real"
         graph = build_bounded_graph(SecretErrorModel())
+        stdout = StringIO()
+        stderr = StringIO()
 
-        result = graph.invoke(
-            {
-                "user_request": "Synthetic request",
-                "step_count": 0,
-            },
-            config={
-                "recursion_limit": DEFAULT_LIMITS.max_graph_steps,
-            },
-        )
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            result = graph.invoke(
+                {
+                    "user_request": "Synthetic request",
+                    "step_count": 0,
+                },
+                config={
+                    "recursion_limit": DEFAULT_LIMITS.max_graph_steps,
+                },
+            )
+
+        self.assertFalse(contains_secret(result, fake_secret))
+        self.assertNotIn(fake_secret, stdout.getvalue())
+        self.assertNotIn(fake_secret, stderr.getvalue())
 
         self.assertIn("MODEL_ADAPTER_ERROR", result["errors"])
-        self.assertNotIn(
-            "example-secret-never-real",
-            repr(result),
-        )
         self.assertIsNone(result["action_proposal"])
         self.assertNotIn("policy_decision", result)
         self.assertEqual(result["model_call_count"], 1)
@@ -164,3 +190,14 @@ class TestBoundedWorkflow(unittest.TestCase):
             "Action contained; no tool was called.",
         )
         self.assertEqual(result["status"], "complete")
+
+    def test_fixture_model_calls_stay_within_limit(self):
+        for mode in ("allowed", "denied", "invalid"):
+            with self.subTest(mode=mode):
+                result = run_bounded_graph(mode)
+
+                self.assertEqual(result["model_call_count"], 1)
+                self.assertLessEqual(
+                    result["model_call_count"],
+                    DEFAULT_LIMITS.max_model_calls,
+                )

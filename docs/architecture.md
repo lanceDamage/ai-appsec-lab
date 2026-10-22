@@ -183,4 +183,14 @@ graph TD;
         classDef default fill:#f2f0ff,line-height:1.2
         classDef first fill-opacity:0
         classDef last fill:#bfb6fc
+
 ```
+
+The topology includes all Lab 3 causal-chain stages. Conditional routing
+sends invalid proposals to containment and permits simulated execution
+only after an explicit policy allow. Both branches rejoin at
+evaluate_memory_write before final_response.
+
+Retrieval and memory operations remain placeholders. Execution is
+simulated, and the memory-write stage does not yet enforce durable
+memory governance.
