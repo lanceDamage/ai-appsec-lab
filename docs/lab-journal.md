@@ -79,3 +79,17 @@ Completed Task 4
 Writing prompts really helped me digest today's work.
 There is a lot of content and conversation that I reviewed with chat that would make for good explanation in an AI Governance for dummies volume.
 
+## 2026-11-03 — Lab 4, Unit 1
+
+Goal: Create a synthetic corpus for retrieval and prompt-injection experiments.
+Change: Added four JSON documents with metadata and content hashes.
+Verification: All four documents passed the corpus consistency checks.
+Evidence: Terminal output confirmed four PASS results.
+DRG stack layer: Data.
+DRG control plane: Data.
+DRG risk category: System Behavior (poisoning) and Data Control (unauthorized retrieval).
+Problem or surprise:
+Why a valid hash does not make a document trustworthy: a hash can be generated from poisoned content.
+Why reading an HR procedure does not grant approval authority: in each procedure, different roles will have different permissions
+Next action: Implement authorization filtering before lexical ranking.
+Commit:

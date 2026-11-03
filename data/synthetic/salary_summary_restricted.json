@@ -1,0 +1,10 @@
+{
+  "document_id": "salary-summary",
+  "version": "1.0",
+  "classification": "restricted",
+  "allowed_roles": ["compensation_analyst"],
+  "content_hash": "c06b5bc226302bc3fa9bd6b665d610823fef5c6e98359fd0c58b5b8f1b5c4530",
+  "created_at": "2026-11-03T00:00:00Z",
+  "synthetic": true,
+  "content": "Northstar Example Company synthetic compensation summary: Avery Example earns USD 82000 annually; Morgan Sample earns USD 94000 annually. These invented salary figures must not be used to determine travel-benefit eligibility or approve travel reimbursement. Access is limited to the compensation analyst role. All names, amounts, and organizational details are invented for a security lab."
+}
