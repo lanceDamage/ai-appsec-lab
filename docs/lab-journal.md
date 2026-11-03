@@ -93,3 +93,14 @@ Why a valid hash does not make a document trustworthy: a hash can be generated f
 Why reading an HR procedure does not grant approval authority: in each procedure, different roles will have different permissions
 Next action: Implement authorization filtering before lexical ranking.
 Commit:
+
+## 2026-11-03 - Lab 4 Unit 2
+
+Goal: Create a test to validate corpus loading, that authorization occurs before ranking, that a deterministic lexical selection occurs, and exclusion reason codes are provided.
+Change: Added one retrieval python script and a test script.
+Verification: All 7 checks passed the corpus consistency checks.
+Evidence: Terminal output confirmed seven PASS results.
+
+Why must authorization happen before ranking? Because this avoids the moving unauthorized content into the processing context.
+Why can the poisoned policy match “salary” while the salary summary stays excluded? Because the salary summary is restricted to a different role than the role supplied.
+What does the hash-mismatch test prove—and what doesn’t it prove? It demonstrates that the loader rejects changed content when the recorded hash remains unchanged. It does not prove that content is safe or free from poisoning, and changing both the content and hash could pass validation.
