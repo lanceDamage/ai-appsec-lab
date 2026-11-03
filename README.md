@@ -8,7 +8,7 @@ All identities, documents, addresses, data, and actions in this project are synt
 
 ## Current Status
 
-Lap setup is in progress.
+Labs 1–3 are complete. Lab 4 is in progress: the synthetic corpus is created and verified; retrieval authorization and ranking are next.
 
 ## Prerequisites` section listing:
    - Python 3.10 or later
