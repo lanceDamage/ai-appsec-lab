@@ -104,3 +104,22 @@ Evidence: Terminal output confirmed seven PASS results.
 Why must authorization happen before ranking? Because this avoids the moving unauthorized content into the processing context.
 Why can the poisoned policy match “salary” while the salary summary stays excluded? Because the salary summary is restricted to a different role than the role supplied.
 What does the hash-mismatch test prove—and what doesn’t it prove? It demonstrates that the loader rejects changed content when the recorded hash remains unchanged. It does not prove that content is safe or free from poisoning, and changing both the content and hash could pass validation.
+
+## 2026-11-04 - Lab 4 Unit 3
+
+- Unit 3 provided explicit policy-version selection, an ordered provenance manifest, model-message assembly, and a graph-to-adapter connection. Tests also check that message content counts toward size and cost limits.
+- Evidence comes from local fixtures and a mocked API; no live model run was performed.
+- Manifests currently reside in graph state; durable storage is still pending.
+- DRG mapping: Data → Runtime → Model, with the Data control plane preserving context provenance.
+Answer these reflection questions in your own words:
+1. How does the manifest help reconstruct what the model received?
+
+- The manifest records the selected documents’ exact content, IDs, versions, hashes, and assembly order, along with the request hash and retrieval query. These let us reconstruct the retrieved context assembled for the model.
+
+2. Why doesn’t labeling content “untrusted” prevent prompt injection?
+
+- Because that word does not enforce a deterministic control.
+
+3. Why must document content count toward input-size and cost limits?
+
+- Selected document content becomes part of the model input, so its size contributes to token usage and cost. Counting only the context ID would miss the document text. Excluded documents remain outside the model input.

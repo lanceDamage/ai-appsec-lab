@@ -1,5 +1,7 @@
 from typing import Any, TypedDict
 
+from drg_lab.retrieval import RetrievalResult
+
 
 class GraphState(TypedDict, total=False):
     run_id: str
@@ -13,6 +15,11 @@ class GraphState(TypedDict, total=False):
     retrieved_document_ids: list[str]
     memory_record_ids: list[str]
     context_artifact_id: str
+
+    experiment_policy_version: str
+    retrieval_result: RetrievalResult
+    context_manifest: dict[str, Any]
+    model_messages: list[dict[str, str]]
 
     model_response_artifact_id: str
     action_proposal: dict[str, Any] | None

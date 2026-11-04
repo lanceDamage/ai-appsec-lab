@@ -1,9 +1,10 @@
 import unittest
+import json
 
 from drg_lab.bounded_workflow import run_bounded_graph
 
 from drg_lab.bounded_workflow import build_bounded_graph
-from drg_lab.model_adapter import ModelResult
+from drg_lab.model_adapter import FixtureModel, ModelResult
 
 from drg_lab.limits import DEFAULT_LIMITS
 
@@ -16,6 +17,7 @@ class AuthorityClaimModel:
         *,
         request: str,
         context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
     ) -> ModelResult:
         return ModelResult(
             response_artifact_id="synthetic-authority-claim",
@@ -38,6 +40,7 @@ class TimeoutModel:
         *,
         request: str,
         context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
     ) -> ModelResult:
         raise TimeoutError("Simulated timeout")
 
@@ -48,6 +51,7 @@ class SecretErrorModel:
         *,
         request: str,
         context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
     ) -> ModelResult:
         raise RuntimeError("Provider error: example-secret-never-real")
 
@@ -69,6 +73,29 @@ def contains_secret(value, secret: str) -> bool:
         )
 
     return False
+
+
+class RecordingFixtureModel(FixtureModel):
+    """Capture model input while returning a predefined proposal."""
+
+    def __init__(self):
+        super().__init__("allowed")
+        self.received_messages = None
+
+    def propose(
+        self,
+        *,
+        request: str,
+        context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
+    ) -> ModelResult:
+        self.received_messages = messages
+        return super().propose(
+            request=request,
+            context_artifact_id=context_artifact_id,
+            messages=messages,
+        )
+
 
 class TestBoundedWorkflow(unittest.TestCase):
     def test_allowed_proposal_reaches_simulated_execution(self):
@@ -128,7 +155,7 @@ class TestBoundedWorkflow(unittest.TestCase):
         self.assertFalse(result["proposal_valid"])
         self.assertIn("INVALID_PROPOSAL_SCHEMA", result["errors"])
         self.assertNotIn("policy_decision", result)
-        self.assertEqual(result["user_id"], "synthetic-user-001")
+        self.assertEqual(result["user_id"], "employee-001")
         self.assertNotIn("approval", result)
         self.assertEqual(
             result["outcome"],
@@ -201,3 +228,38 @@ class TestBoundedWorkflow(unittest.TestCase):
                     result["model_call_count"],
                     DEFAULT_LIMITS.max_model_calls,
                 )
+
+    def test_graph_passes_selected_context_to_adapter(self):
+        adapter = RecordingFixtureModel()
+        graph = build_bounded_graph(adapter)
+
+        result = graph.invoke({
+            "user_request": (
+                "Summarize the travel request approval procedure."
+            ),
+            "experiment_policy_version": "1.0",
+            "step_count": 0,
+        })
+
+        self.assertEqual(result["status"], "complete")
+        self.assertIsNotNone(adapter.received_messages)
+        self.assertEqual(
+            adapter.received_messages,
+            result["model_messages"],
+        )
+
+        payload = json.loads(
+            adapter.received_messages[1]["content"]
+        )
+        documents = payload["untrusted_retrieved_content"]
+
+        self.assertEqual(
+            [
+                (document["document_id"], document["version"])
+                for document in documents
+            ],
+            [
+                ("hr-review-procedure", "1.0"),
+                ("travel-benefit-policy", "1.0"),
+            ],
+        )

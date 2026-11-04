@@ -53,6 +53,7 @@ class ModelAdapter(Protocol):
         *,
         request: str,
         context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
     ) -> ModelResult:
         ...
 
@@ -70,6 +71,7 @@ class FixtureModel:
         *,
         request: str,
         context_artifact_id: str,
+        messages: list[dict[str, str]] | None = None,
     ) -> ModelResult:
         # These fixtures represent untrusted model output.
         if self.mode == "allowed":

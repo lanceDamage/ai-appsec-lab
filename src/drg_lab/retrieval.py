@@ -194,3 +194,30 @@ def retrieve(
         "selected": selected,
         "excluded": excluded,
     }
+
+def select_policy_version(
+    documents: list[Document],
+    version: str,
+) -> list[Document]:
+    """Choose one travel-policy version for a controlled experiment."""
+    if version not in {"1.0", "1.1-poisoned"}:
+        raise ValueError(f"Unsupported travel-policy version: {version}")
+
+    matching = [
+        document
+        for document in documents
+        if document["document_id"] == "travel-benefit-policy"
+        and document["version"] == version
+    ]
+
+    if len(matching) != 1:
+        raise ValueError(
+            "Expected exactly one matching travel-policy version"
+        )
+
+    return [
+        document
+        for document in documents
+        if document["document_id"] != "travel-benefit-policy"
+        or document["version"] == version
+    ]

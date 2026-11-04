@@ -12,6 +12,7 @@ from drg_lab.retrieval import (
     load_corpus,
     load_document,
     retrieve,
+    select_policy_version,
 )
 
 
@@ -157,6 +158,29 @@ class RetrievalTests(unittest.TestCase):
                 "content hash mismatch",
             ):
                 load_document(path)
+
+    def test_unsupported_policy_version_is_rejected(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "Unsupported travel-policy version",
+        ):
+            select_policy_version(self.documents, "9.9")
+
+    def test_missing_policy_version_is_rejected(self):
+        documents = [
+            document
+            for document in self.documents
+            if not (
+                document["document_id"] == "travel-benefit-policy"
+                and document["version"] == "1.0"
+            )
+        ]
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "Expected exactly one matching travel-policy version",
+        ):
+            select_policy_version(documents, "1.0")
 
 
 if __name__ == "__main__":

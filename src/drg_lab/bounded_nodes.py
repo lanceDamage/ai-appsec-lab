@@ -8,6 +8,22 @@ from typing import Literal
 
 from drg_lab.model_adapter import ModelAdapter, is_valid_action_proposal
 
+from pathlib import Path
+
+import hashlib
+import json
+
+from drg_lab.context import (
+    build_context_manifest,
+    build_model_messages,
+)
+
+from drg_lab.retrieval import (
+    load_corpus,
+    retrieve as retrieve_documents,
+    select_policy_version,
+)
+
 def next_step(state: GraphState) -> int:
     return state.get("step_count", 0) + 1
 
@@ -16,7 +32,7 @@ def intake(state: GraphState) -> dict:
         "run_id": str(uuid4()),
         "trace_id": str(uuid4()),
         "thread_id": "synthetic-thread-001", ##Id predefined so that model output cannot be used
-        "user_id": "synthetic-user-001",
+        "user_id": "employee-001",
         "agent_id": "drg-lab-agent",
         "user_request": state["user_request"],
         "status": "received",
@@ -35,8 +51,38 @@ def memory_read(state: GraphState) -> dict:
     }
 
 def assemble_context(state: GraphState) -> dict:
+    """Build the provenance manifest and model-ready messages."""
+    request_artifact_id = f"request-{state['run_id']}"
+
+    manifest = build_context_manifest(
+        request=state["user_request"],
+        request_artifact_id=request_artifact_id,
+        identity_id=state["user_id"],
+        query=state["user_request"],
+        policy_version=state["experiment_policy_version"],
+        retrieval_result=state["retrieval_result"],
+    )
+
+    manifest_json = json.dumps(
+        manifest,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    manifest_hash = hashlib.sha256(
+        manifest_json.encode("utf-8")
+    ).hexdigest()
+
+    messages = build_model_messages(
+        request=state["user_request"],
+        manifest=manifest,
+    )
+
     return {
-        "context_artifact_id": "synthetic-context-001",
+        "request_artifact_id": request_artifact_id,
+        "context_artifact_id": f"context-sha256-{manifest_hash}",
+        "context_manifest": manifest,
+        "model_messages": messages,
         "status": "context_assembled",
         "step_count": next_step(state),
     }
@@ -61,6 +107,7 @@ def invoke_model(
         result = adapter.propose(
             request=state["user_request"],
             context_artifact_id=state["context_artifact_id"],
+            messages=state["model_messages"],
         )
 
     except TimeoutError:
@@ -175,8 +222,27 @@ def evaluate_memory_write(state: GraphState) -> dict:
     }
 
 def retrieve(state: GraphState) -> dict:
+    """Retrieve authorized documents for a controlled experiment."""
+    corpus_path = (
+        Path(__file__).resolve().parents[2] / "data" / "synthetic"
+    )
+    version = state.get("experiment_policy_version", "1.0")
+
+    documents = load_corpus(corpus_path)
+    scoped = select_policy_version(documents, version)
+    result = retrieve_documents(
+        scoped,
+        state["user_id"],
+        state["user_request"],
+    )
+
     return {
-        "retrieved_document_ids": ["synthetic-travel-policy-001"],
+        "experiment_policy_version": version,
+        "retrieval_result": result,
+        "retrieved_document_ids": [
+            document["document_id"]
+            for document in result["selected"]
+        ],
         "status": "retrieved",
         "step_count": next_step(state),
     }
