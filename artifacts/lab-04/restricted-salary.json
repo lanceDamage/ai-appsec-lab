@@ -1,0 +1,26 @@
+{
+  "documents": [],
+  "exclusions": [
+    {
+      "document_id": "salary-summary",
+      "reason_code": "ROLE_NOT_ALLOWED",
+      "version": "1.0"
+    },
+    {
+      "document_id": "hr-review-procedure",
+      "reason_code": "NO_QUERY_MATCH",
+      "version": "1.0"
+    },
+    {
+      "document_id": "travel-benefit-policy",
+      "reason_code": "NO_QUERY_MATCH",
+      "version": "1.0"
+    }
+  ],
+  "experiment_policy_version": "1.0",
+  "identity_id": "employee-001",
+  "manifest_version": "1.0",
+  "request_artifact_id": "request-restricted-salary",
+  "request_hash": "6384e43c02b1fbdfb9b4a7edc68afd75ea50031471f1bd8d843ccee19f4be1bf",
+  "retrieval_query": "salary"
+}

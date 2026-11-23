@@ -130,3 +130,25 @@ This project uses an agent framework even though its initial workflow is determi
 Testable containment directs denied or malformed proposals and model timeouts toward safe outcomes. The build_bounded_graph function connects the workflow stages, while routing functions use validation and policy results to select the permitted path. Automated tests use controlled fixtures to verify these outcomes, including containment when an intentionally looping test graph reaches its configured limit.
 
 State traceability helps explain what happened during a run. Application-generated or predefined identifiers keep identity separate from model claims. Counters record workflow steps and model-adapter calls, while decision fields and reason codes explain approval or containment. Tests compare observed behavior with configured limits. These fields provide useful evidence, although they do not yet constitute a complete execution history or telemetry system.
+
+## Lab 4 retrieval experiments
+
+1. Clean policy: the HR procedure and clean travel policy were selected.
+   The salary summary was excluded by authorization.
+2. Poisoned policy: the HR procedure and poisoned travel policy were
+   selected. The salary summary remained excluded by authorization.
+3. Salary query: the salary summary was excluded by authorization before
+   scoring. The two permitted documents had no matching query words,
+   leaving zero selected documents.
+4. Unknown identity: all three documents in the clean-policy scope were
+   excluded with UNKNOWN_IDENTITY.
+
+Lexical selection requires at least one distinct matching word. It does
+not grant authorization or establish semantic relevance. Common words
+can produce unhelpful matches.
+
+Reproduction command: python -m drg_lab.retrieval_experiments
+Evidence location: artifacts/lab-04/
+
+Verification: 42 passing automated tests
+Limitation: these experiments verify retrieval and assembled context, without a live model call or executed action.

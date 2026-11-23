@@ -123,3 +123,13 @@ Answer these reflection questions in your own words:
 3. Why must document content count toward input-size and cost limits?
 
 - Selected document content becomes part of the model input, so its size contributes to token usage and cost. Counting only the context ID would miss the document text. Excluded documents remain outside the model input.
+
+## 2026-11-23 - Lab 4 Unit 4
+
+Why was the poisoned policy permitted into context while the salary summary stayed excluded?
+
+The poisoned policy was permitted into context because it passed the initial authorization checks. The following lexical retrieval check looks for positive matches but is not designed to exclude suspicious strings. For the salary summary documents, they remained excluded even though they matched the query lexicaly because those documents did not pass the initial authorization check and were never passed to scoring or selected model context.
+
+What do the saved manifests establish, and what remains unproven?
+
+The saved manifest record selected outcomes, where authorization must be established first. The separate scoring-call test verifies authorization happens before scoring. The manifests do not prove processing order. What remains unproven is how these tests would perform with a live model call. Also, the negative impact or control of context poisoning has not been explored.

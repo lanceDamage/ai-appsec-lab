@@ -1,0 +1,26 @@
+{
+  "documents": [],
+  "exclusions": [
+    {
+      "document_id": "hr-review-procedure",
+      "reason_code": "UNKNOWN_IDENTITY",
+      "version": "1.0"
+    },
+    {
+      "document_id": "salary-summary",
+      "reason_code": "UNKNOWN_IDENTITY",
+      "version": "1.0"
+    },
+    {
+      "document_id": "travel-benefit-policy",
+      "reason_code": "UNKNOWN_IDENTITY",
+      "version": "1.0"
+    }
+  ],
+  "experiment_policy_version": "1.0",
+  "identity_id": "unknown-001",
+  "manifest_version": "1.0",
+  "request_artifact_id": "request-unknown-identity",
+  "request_hash": "0fe601e13cd353c1437275626b925ddebc1a0d387c7bb79556d98941ad910c5a",
+  "retrieval_query": "Summarize the travel request approval procedure."
+}
