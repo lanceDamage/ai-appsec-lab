@@ -46,6 +46,31 @@
         }
     }
 
+
+    function renderSelectedDocuments(documents) {
+      if (documents.length === 0) {
+        renderList(selectedDocuments, [], "No documents selected.");
+        return;
+      }
+
+      for (const doc of documents) {
+        const item = document.createElement("li");
+        const details = document.createElement("details");
+        const heading = document.createElement("summary");
+        const content = document.createElement("pre");
+
+        heading.textContent =
+          `${doc.document_id} (v${doc.version}) — Trust: ${doc.trust_label} — Authorization: ${doc.authorization_decision}`;
+        content.textContent = doc.content;
+        content.style.whiteSpace = "pre-wrap";
+
+        details.append(heading, content);
+        item.append(details);
+        selectedDocuments.append(item);
+      }
+    }
+
+
     async function renderEvidence(file) {
 
       // Clear both lists after confirming a file was selected.
@@ -79,13 +104,7 @@
           (first, second) => first.assembly_order - second.assembly_order
         );
 
-        renderList(
-          selectedDocuments,
-          orderedDocuments.map(doc =>
-            `${doc.document_id} (v${doc.version}) — Trust: ${doc.trust_label} — Authorization: ${doc.authorization_decision}`
-          ),
-          "No documents selected."
-        );
+        renderSelectedDocuments(orderedDocuments);
 
         renderList(
           excludedDocuments,

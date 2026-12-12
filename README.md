@@ -112,6 +112,21 @@ The experiments generate JSON evidence under
 See [Experiment Results](docs/results.md) for findings
 and limitations.
 
+## Inspect Lab 4 evidence in AI AppSec Lab Explorer
+
+From the repository root on macOS, open the viewer:
+
+```bash
+open docs/lab-explorer.html
+```
+
+You can also open `docs/lab-explorer.html` directly in a browser. Use the
+file picker to select all four JSON files in `artifacts/lab-04/`, then use
+the Experiment dropdown to switch between them. Expand a selected
+document to read the exact text recorded in the context manifest, or
+expand **Raw evidence JSON** to inspect the full artifact. The viewer
+reads the files locally and works offline.
+
 ## Automated Testing
 
 ```bash
