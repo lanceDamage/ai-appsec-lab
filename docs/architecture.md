@@ -191,6 +191,44 @@ sends invalid proposals to containment and permits simulated execution
 only after an explicit policy allow. Both branches rejoin at
 evaluate_memory_write before final_response.
 
-Retrieval and memory operations remain placeholders. Execution is
-simulated, and the memory-write stage does not yet enforce durable
-memory governance.
+At the Lab 3 checkpoint, retrieval and memory operations were placeholders.
+Execution was simulated, and the memory-write stage did not yet enforce
+durable memory governance.
+
+## Lab 4 — Authorized retrieval and context provenance
+
+Lab 4 implements retrieval and context assembly within the existing
+LangGraph workflow. The application uses the caller's identity to determine
+which synthetic documents are eligible for retrieval. It then ranks eligible
+documents using deterministic lexical scoring and assembles the selected
+documents into an ordered context manifest. The workflow uses that manifest
+to build messages for the model adapter.
+
+```mermaid
+flowchart LR
+    A[Synthetic corpus and application identity] --> B[Filter by authorization]
+    B --> C[Rank eligible documents]
+    C --> D[Build ordered context manifest]
+    D --> E[Build messages for the model adapter]
+```
+
+**Authorization determines which documents may enter context.** A high
+relevance score cannot make an unauthorized document eligible. Retrieved
+content remains untrusted even when the caller is authorized to read it.
+
+The manifest records the selected documents, their versions, content hashes,
+and assembly order, along with exclusion reason codes. The Lab 4 experiments
+export these manifests as JSON. The offline
+[AI AppSec Lab Explorer](lab-explorer.html) reads the exported files so
+learners can inspect the selected content and exclusions. Authorization and
+enforcement happen in the application.
+
+| Component | Status through Lab 4 |
+| --- | --- |
+| Retrieval | Implemented. Authorization filtering runs before lexical ranking. |
+| Context assembly | Implemented. The ordered manifest records provenance and supplies the selected content for model messages. |
+| Evidence viewer | Implemented. Lab Explorer reads local experiment exports in the browser. |
+| Durable memory governance | Planned for Lab 5. The workflow has memory stages, with governed persistence still to be implemented. |
+
+See [Lab 4 retrieval experiments](results.md#lab-4-retrieval-experiments)
+for the four cases and their observed results.
