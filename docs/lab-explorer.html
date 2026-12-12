@@ -81,7 +81,9 @@
 
         renderList(
           selectedDocuments,
-          orderedDocuments.map(doc => `${doc.document_id} (v${doc.version})`),
+          orderedDocuments.map(doc =>
+            `${doc.document_id} (v${doc.version}) — Trust: ${doc.trust_label} — Authorization: ${doc.authorization_decision}`
+          ),
           "No documents selected."
         );
 
