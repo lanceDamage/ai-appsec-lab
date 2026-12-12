@@ -166,7 +166,7 @@ ai-appsec-lab/
 
 - [Architecture](docs/architecture.md)
 - [Threat Model](docs/threat-model.md)
-- [AI Security Architecture Model](docs/drg-mapping.md)
+- [AI Security Architecture Model](docs/ai-stack-mapping.md)
 - [Experiment Results](docs/results.md)
 - [Lab Journal](docs/lab-journal.md)
 - [Setup Notes](docs/setup-notes.md)

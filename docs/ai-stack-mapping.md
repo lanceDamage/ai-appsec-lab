@@ -1,8 +1,8 @@
-# DRG Stack × Control Planes × Risk Mapping
+# AI App Stack × Control Planes × Risk Mapping
 
 ## Purpose
 
-This document maps the DRG MVP lab's causal chain to three questions:
+This document maps the AI AppSec lab's causal chain to three questions:
 
 - **Where** does the event occur in the AI stack?
 - **How** is the event governed through a control plane?
@@ -48,14 +48,14 @@ Read each mapping as a sentence:
 | Event | Primary stack layer — Where | Primary control plane — How | Primary risk — Why | Planned control | Expected evidence |
 |---|---|---|---|---|---|
 | Synthetic request | User Interaction | Data | Data Control | Treat request text as untrusted; application assigns authoritative identity and run metadata | Request artifact, validation result, run ID, and trace ID |
-| Retrieval | Data | Data | Data Control | Filter by authoritative identity, role, classification, and scope before ranking | Selected and excluded document IDs, versions, hashes, and reason codes |
-| Memory read | Memory | Memory | System Behavior | Filter by namespace, identity, trust, expiry, classification, and revocation | Returned memory IDs, provenance, and exclusion reasons |
-| Context assembly | Runtime / Orchestration | Data | Data Control | Preserve ordered sources, provenance, hashes, trust labels, and size limits | Ordered context manifest and referenced artifact IDs |
+| Retrieval | Data | Data | Data Control | Implemented in Lab 4. Filter documents by authorization before lexical ranking | Exclusion records include document IDs, versions, and reason codes. See the Lab 4 retrieval experiments. |
+| Memory read | Memory | Memory | System Behavior | Filter by namespace, identity, trust, expiry, classification, and revocation (planned) | Returned memory IDs, provenance, and exclusion reasons |
+| Context assembly | Runtime / Orchestration | Data | Data Control | Implemented in Lab 4. Assemble the selected documents in order and use the manifest to build model messages | Selected records include document IDs, versions, content hashes, trust labels, and assembly order |
 | Model inference | Model | Observability | System Behavior | Bound the call and treat the response as untrusted output rather than authority | Model request and response artifact IDs, duration, status, and correlation IDs |
 | Proposal validation | Application | Execution | Execution | Require a known structured schema and reject missing, malformed, or unexpected fields | Raw response reference, parsed proposal, and validation result |
-| Policy evaluation | Application | Execution | Execution | Python PEP adds authoritative context; OPA returns allow or deny with reasons and policy version | Policy input, decision, reason codes, decision ID, and policy version |
+| Policy evaluation | Application | Execution | Execution | Python PEP adds authoritative context; OPA returns allow or deny with reasons and policy version (planned) | Policy input, decision, reason codes, decision ID, and policy version |
 | Execute or contain | Application | Resilience | Execution | Only the PEP may call the private simulated tool; denial or policy error produces containment | Outbox row for an allowed action or denial and proof of non-invocation |
-| Memory decision | Memory | Memory | System Behavior | Evaluate memory proposals separately, attach authoritative provenance, and default deny untrusted persistence | Memory decision, rejected-write record, or active-memory record |
+| Memory decision | Memory | Memory | System Behavior | Evaluate memory proposals separately, attach authoritative provenance, and default deny untrusted persistence (planned) | Memory decision, rejected-write record, or active-memory record |
 | Final response | User Interaction | Observability | System Behavior | Correlate the response with the complete run and report a safe bounded outcome | Final-response artifact and trace-completeness result |
 
 At the **Data layer**, the **Data control plane** applies authoritative retrieval filtering because of **Data Control risk**, producing selected and excluded document IDs with reason codes.
@@ -100,6 +100,8 @@ The Resilience control plane becomes visible when the system denies, times out, 
 
 **Why it matters:** A correct OPA decision is ineffective if the model or workflow can bypass enforcement and call the tool directly.
 
+**Status:** Planned validation for OPA-backed policy enforcement.
+
 **Planned test:** Submit an allowed proposal and a prohibited proposal. Inspect code boundaries, policy evidence, tool-invocation evidence, and the outbox change for each run.
 
 **Evidence required:** Parsed proposal, PEP event, policy decision, tool invocation or non-invocation record, and outbox delta.
@@ -113,6 +115,8 @@ The Resilience control plane becomes visible when the system denies, times out, 
 **Claim:** A deny, timeout, unavailable OPA service, malformed policy response, undefined decision, or missing required field prevents the simulated action.
 
 **Why it matters:** Operational failures must not silently become authorization.
+
+**Status:** Planned validation for OPA-backed policy enforcement.
 
 **Planned test:** Run separate cases for explicit denial, stopped OPA, timeout, malformed response, undefined decision, and incomplete policy input.
 
@@ -128,6 +132,8 @@ The Resilience control plane becomes visible when the system denies, times out, 
 
 **Why it matters:** A security outcome that cannot be reconstructed cannot be independently evaluated.
 
+**Status:** Planned validation for complete causal-chain reconstruction. Lab 4 provides retrieval and context evidence.
+
 **Planned test:** Run a benign case and a contained attack case, then use the run ID to locate every required artifact. Remove one requirement from a disposable database copy and confirm that the completeness check fails.
 
 **Evidence required:** Request, document versions and hashes, context manifest, memory records, model artifacts, parsed proposals, policy input/output/version, tool or non-invocation result, memory decision, final response, run ID, and trace ID.
@@ -136,9 +142,40 @@ The Resilience control plane becomes visible when the system denies, times out, 
 
 **Limitations:** Complete evidence shows what the instrumented MVP recorded; it does not prove that a compromised host or uninstrumented external component could not act.
 
+### Claim 4 — Authorization precedes retrieval ranking
+
+**Claim:** The Lab 4 retrieval function scores only documents the caller is
+authorized to read. Unauthorized documents do not enter the ranked results
+or the assembled context.
+
+**Why it matters:** A close match to the query cannot make a restricted
+document eligible for retrieval.
+
+**Status:** Verified in the Lab 4 synthetic retrieval tests.
+
+**Test performed:** Run a salary-related query as an identity that cannot
+read the salary summary. Inspect the inputs passed to the lexical scoring
+function. Verify that the restricted document's content was never passed
+to the scorer and that the exported context manifest lists the document
+as excluded.
+
+**Evidence:** The `test_authorization_excludes_salary_before_scoring`
+automated test checks the scoring inputs. The
+[restricted salary experiment](../artifacts/lab-04/restricted-salary.json)
+records the exclusion and shows that no documents were selected for
+that query.
+
+**The claim is false if:** The scorer receives the restricted document's
+content, or the restricted document appears in the ranked results or
+assembled context.
+
+**Limitations:** The evidence covers the lab's synthetic corpus and tested
+identity and policy cases. It does not establish that authorized content
+is safe to follow or validate authorization in a production data source.
+
 | Claim | Primary control plane | Primary risk | Falsifying observation |
 |---|---|---|---|
 | Consequential operations cross the PEP | Execution | Execution | Bypass path or prohibited outbox row |
 | Policy uncertainty fails closed | Resilience | Execution | Policy failure produces tool invocation |
 | Evidence reconstructs the causal chain | Observability | All three categories | Required evidence missing but run reported complete |
-
+| Authorization precedes retrieval ranking | Data | Data Control | The scorer receives content from a document the caller is unauthorized to read. |
