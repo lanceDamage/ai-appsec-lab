@@ -2,8 +2,8 @@ import json
 
 from openai import APIError, APITimeoutError, OpenAI
 
-from drg_lab.limits import DEFAULT_LIMITS
-from drg_lab.model_adapter import ModelResult, is_valid_action_proposal
+from ai_appsec_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.model_adapter import ModelResult, is_valid_action_proposal
 
 
 MAX_OUTPUT_TOKENS = 300

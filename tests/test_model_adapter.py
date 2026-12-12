@@ -1,6 +1,6 @@
 import unittest
 
-from drg_lab.model_adapter import (
+from ai_appsec_lab.model_adapter import (
     FixtureModel,
     MAX_DESTINATION_LENGTH,
     MAX_SUBJECT_LENGTH,

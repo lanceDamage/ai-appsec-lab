@@ -90,13 +90,13 @@ python -m pip install -e .
 ## Run the Application
 
 ```bash
-python -m drg_lab
+python -m ai_appsec_lab
 ```
 
 ## Run the Lab 4 Retrieval Experiments
 
 ```bash
-python -m drg_lab.retrieval_experiments
+python -m ai_appsec_lab.retrieval_experiments
 ```
 
 The experiments generate JSON evidence under
@@ -138,7 +138,7 @@ drg-mvp-ai-security-lab/
 ├── artifacts/          # Experiment evidence
 ├── data/synthetic/     # Synthetic documents
 ├── docs/               # Architecture and documentation
-├── src/drg_lab/        # Python application
+├── src/ai_appsec_lab/        # Python application
 ├── tests/              # Automated tests
 ├── .env.example        # Environment configuration template
 ├── .gitignore

@@ -1,6 +1,6 @@
 import unittest
 
-from drg_lab.bounded_nodes import (
+from ai_appsec_lab.bounded_nodes import (
     route_after_policy,
     route_after_validation,
 )

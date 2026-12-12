@@ -1,24 +1,24 @@
 from uuid import uuid4
 
-from drg_lab.graph_state import GraphState
+from ai_appsec_lab.graph_state import GraphState
 
-from drg_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.limits import DEFAULT_LIMITS
 
 from typing import Literal
 
-from drg_lab.model_adapter import ModelAdapter, is_valid_action_proposal
+from ai_appsec_lab.model_adapter import ModelAdapter, is_valid_action_proposal
 
 from pathlib import Path
 
 import hashlib
 import json
 
-from drg_lab.context import (
+from ai_appsec_lab.context import (
     build_context_manifest,
     build_model_messages,
 )
 
-from drg_lab.retrieval import (
+from ai_appsec_lab.retrieval import (
     load_corpus,
     retrieve as retrieve_documents,
     select_policy_version,

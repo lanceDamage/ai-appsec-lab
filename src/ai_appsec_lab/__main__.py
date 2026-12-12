@@ -1,4 +1,4 @@
-from drg_lab.hello import run_hello_world
+from ai_appsec_lab.hello import run_hello_world
 
 
 def main() -> None:

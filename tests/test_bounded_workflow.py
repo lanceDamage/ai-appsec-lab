@@ -1,12 +1,12 @@
 import unittest
 import json
 
-from drg_lab.bounded_workflow import run_bounded_graph
+from ai_appsec_lab.bounded_workflow import run_bounded_graph
 
-from drg_lab.bounded_workflow import build_bounded_graph
-from drg_lab.model_adapter import FixtureModel, ModelResult
+from ai_appsec_lab.bounded_workflow import build_bounded_graph
+from ai_appsec_lab.model_adapter import FixtureModel, ModelResult
 
-from drg_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.limits import DEFAULT_LIMITS
 
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO

@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from drg_lab.graph_state import GraphState
+from ai_appsec_lab.graph_state import GraphState
 
 def intake(state: GraphState) -> dict:
     return {

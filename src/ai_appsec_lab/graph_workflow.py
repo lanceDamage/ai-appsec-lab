@@ -1,7 +1,7 @@
 from langgraph.graph import END, START, StateGraph
 
-from drg_lab.graph_nodes import finish, intake, safe_response
-from drg_lab.graph_state import GraphState
+from ai_appsec_lab.graph_nodes import finish, intake, safe_response
+from ai_appsec_lab.graph_state import GraphState
 
 
 def build_hello_graph():

@@ -61,7 +61,7 @@ Completed Task 4
 - Dashboard usage confirmation remains pending.
 
 - Command and Output from first live run:
-   * Command: (.venv) heathnieddu@Mac drg-mvp-ai-security-lab % python -m drg_lab.live_demo
+   * Command: (.venv) heathnieddu@Mac drg-mvp-ai-security-lab % python -m ai_appsec_lab.live_demo
    * Output:
 
       {'errors': [],

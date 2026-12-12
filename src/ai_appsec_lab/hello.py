@@ -1,6 +1,6 @@
 from uuid import uuid4 #generates a reasonably unique identifier for each run
 
-from drg_lab.state import LabState #This imports the state definition created in state.py
+from ai_appsec_lab.state import LabState #This imports the state definition created in state.py
 
 
 #When called, intake() creates the initial workflow state.

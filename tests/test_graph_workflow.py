@@ -1,6 +1,6 @@
 import unittest
 
-from drg_lab.graph_workflow import build_hello_graph
+from ai_appsec_lab.graph_workflow import build_hello_graph
 
 
 class HelloGraphTests(unittest.TestCase):

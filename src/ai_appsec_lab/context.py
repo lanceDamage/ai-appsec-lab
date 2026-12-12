@@ -5,7 +5,7 @@ from typing import Any
 
 import json
 
-from drg_lab.retrieval import RetrievalResult
+from ai_appsec_lab.retrieval import RetrievalResult
 
 
 def build_context_manifest(

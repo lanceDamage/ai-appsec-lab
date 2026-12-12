@@ -7,7 +7,7 @@ from unittest.mock import patch
 import json
 from tempfile import TemporaryDirectory
 
-from drg_lab.retrieval import (
+from ai_appsec_lab.retrieval import (
     lexical_score,
     load_corpus,
     load_document,
@@ -94,7 +94,7 @@ class RetrievalTests(unittest.TestCase):
         )
 
         with patch(
-            "drg_lab.retrieval.lexical_score",
+            "ai_appsec_lab.retrieval.lexical_score",
             wraps=lexical_score,
         ) as scoring:
             retrieve(self.documents, "employee-001", "salary")

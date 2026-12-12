@@ -1,12 +1,12 @@
 from langgraph.graph import END, START, StateGraph
 
-from drg_lab.graph_state import GraphState
-from drg_lab import bounded_nodes
+from ai_appsec_lab.graph_state import GraphState
+from ai_appsec_lab import bounded_nodes
 
 from langgraph.errors import GraphRecursionError
-from drg_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.limits import DEFAULT_LIMITS
 
-from drg_lab.model_adapter import FixtureModel, ModelAdapter
+from ai_appsec_lab.model_adapter import FixtureModel, ModelAdapter
 
 
 def build_bounded_graph(adapter: ModelAdapter):

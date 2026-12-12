@@ -2,7 +2,7 @@
 
 import unittest
 
-from drg_lab.retrieval_experiments import run_experiment
+from ai_appsec_lab.retrieval_experiments import run_experiment
 
 
 TRAVEL_REQUEST = (

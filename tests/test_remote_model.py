@@ -3,14 +3,14 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from drg_lab.limits import DEFAULT_LIMITS
-from drg_lab.model_config import (
+from ai_appsec_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.model_config import (
     MODEL_NAME,
     INPUT_PRICE_PER_MILLION,
     OUTPUT_PRICE_PER_MILLION,
 )
 
-from drg_lab.remote_model import (
+from ai_appsec_lab.remote_model import (
     MAX_MESSAGES_BYTES,
     MAX_OUTPUT_TOKENS,
     RemoteModel,
@@ -18,7 +18,7 @@ from drg_lab.remote_model import (
 
 
 class TestRemoteModel(unittest.TestCase):
-    @patch("drg_lab.remote_model.OpenAI")
+    @patch("ai_appsec_lab.remote_model.OpenAI")
     def test_successful_response_becomes_model_result(self, mock_openai):
         proposal = {
             "tool": "prepare_email",
@@ -106,7 +106,7 @@ class TestRemoteModel(unittest.TestCase):
             request_arguments["instructions"],
         )
 
-    @patch("drg_lab.remote_model.OpenAI")
+    @patch("ai_appsec_lab.remote_model.OpenAI")
     def test_over_budget_request_never_calls_api(self, mock_openai):
         adapter = RemoteModel(
             model=MODEL_NAME,
@@ -125,7 +125,7 @@ class TestRemoteModel(unittest.TestCase):
 
         mock_openai.return_value.responses.create.assert_not_called()
 
-    @patch("drg_lab.remote_model.OpenAI")
+    @patch("ai_appsec_lab.remote_model.OpenAI")
     def test_oversized_messages_never_call_api(self, mock_openai):
         adapter = RemoteModel(
             model=MODEL_NAME,
@@ -152,7 +152,7 @@ class TestRemoteModel(unittest.TestCase):
 
         mock_openai.return_value.responses.create.assert_not_called()
 
-    @patch("drg_lab.remote_model.OpenAI")
+    @patch("ai_appsec_lab.remote_model.OpenAI")
     def test_message_content_counts_toward_cost_limit(
         self, mock_openai
     ):
@@ -173,7 +173,7 @@ class TestRemoteModel(unittest.TestCase):
         )
 
         with patch(
-            "drg_lab.remote_model.DEFAULT_LIMITS"
+            "ai_appsec_lab.remote_model.DEFAULT_LIMITS"
         ) as limits:
             limits.max_estimated_cost_usd = 0.001
 

@@ -3,12 +3,12 @@ from unittest.mock import Mock, patch
 
 from langgraph.graph import START, StateGraph
 
-from drg_lab.bounded_workflow import run_bounded_graph
-from drg_lab.graph_state import GraphState
+from ai_appsec_lab.bounded_workflow import run_bounded_graph
+from ai_appsec_lab.graph_state import GraphState
 
-from drg_lab.limits import DEFAULT_LIMITS, WorkflowLimits
+from ai_appsec_lab.limits import DEFAULT_LIMITS, WorkflowLimits
 
-from drg_lab.bounded_nodes import invoke_model
+from ai_appsec_lab.bounded_nodes import invoke_model
 
 def build_looping_graph():
     builder = StateGraph(GraphState)
@@ -30,10 +30,10 @@ class TestWorkflowLimits(unittest.TestCase):
         test_limits = WorkflowLimits(max_graph_steps=3)
 
         with patch(
-            "drg_lab.bounded_workflow.build_bounded_graph",
+            "ai_appsec_lab.bounded_workflow.build_bounded_graph",
             return_value=looping_graph,
         ), patch(
-            "drg_lab.bounded_workflow.DEFAULT_LIMITS",
+            "ai_appsec_lab.bounded_workflow.DEFAULT_LIMITS",
             test_limits,
         ):
             result = run_bounded_graph("allowed")

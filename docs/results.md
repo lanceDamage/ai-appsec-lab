@@ -147,7 +147,7 @@ Lexical selection requires at least one distinct matching word. It does
 not grant authorization or establish semantic relevance. Common words
 can produce unhelpful matches.
 
-Reproduction command: python -m drg_lab.retrieval_experiments
+Reproduction command: python -m ai_appsec_lab.retrieval_experiments
 Evidence location: artifacts/lab-04/
 
 Verification: 42 passing automated tests

@@ -1,6 +1,6 @@
 from typing import Any, TypedDict
 
-from drg_lab.retrieval import RetrievalResult
+from ai_appsec_lab.retrieval import RetrievalResult
 
 
 class GraphState(TypedDict, total=False):

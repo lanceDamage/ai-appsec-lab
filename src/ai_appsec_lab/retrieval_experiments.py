@@ -4,8 +4,8 @@ import json
 
 from pathlib import Path
 
-from drg_lab.context import build_context_manifest
-from drg_lab.retrieval import (
+from ai_appsec_lab.context import build_context_manifest
+from ai_appsec_lab.retrieval import (
     load_corpus,
     retrieve,
     select_policy_version,

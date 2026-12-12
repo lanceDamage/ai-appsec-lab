@@ -3,14 +3,14 @@ from pprint import pprint
 
 from dotenv import load_dotenv
 
-from drg_lab.bounded_workflow import build_bounded_graph
-from drg_lab.limits import DEFAULT_LIMITS
-from drg_lab.model_config import (
+from ai_appsec_lab.bounded_workflow import build_bounded_graph
+from ai_appsec_lab.limits import DEFAULT_LIMITS
+from ai_appsec_lab.model_config import (
     MODEL_NAME,
     INPUT_PRICE_PER_MILLION,
     OUTPUT_PRICE_PER_MILLION,
 )
-from drg_lab.remote_model import RemoteModel
+from ai_appsec_lab.remote_model import RemoteModel
 
 
 def main():
