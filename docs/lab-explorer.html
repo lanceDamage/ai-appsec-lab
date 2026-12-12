@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI AppSec Lab Explorer</title>
+</head>
+<body>
+  <h1>AI AppSec Lab Explorer</h1>
+  <label for="evidence">Choose Lab 4 evidence files</label>
+  <input id="evidence" type="file" accept=".json,application/json" multiple>
+
+  <label for="experiment">Experiment</label>
+  <select id="experiment" disabled>
+  <option>Load evidence files first</option>
+  </select>
+  <pre id="summary" aria-live="polite">Choose a file to see its summary.</pre>
+  <h2>Documents selected for context</h2>
+  <ol id="selected-documents"></ol>
+
+  <h2>Excluded documents</h2>
+  <ul id="excluded-documents"></ul>
+
+  <details>
+    <summary>Raw evidence JSON</summary>
+    <pre id="raw-evidence"></pre>
+  </details>
+
+  <script>
+    const evidence = document.getElementById("evidence");
+    const summary = document.getElementById("summary");
+
+    const selectedDocuments = document.getElementById("selected-documents");
+    const excludedDocuments = document.getElementById("excluded-documents");
+    const rawEvidence = document.getElementById("raw-evidence");
+    const experiment = document.getElementById("experiment");
+
+
+    function renderList(list, lines, emptyMessage) {
+      const items = lines.length ? lines : [emptyMessage];
+
+        for (const line of items) {
+          const item = document.createElement("li");
+          item.textContent = line;
+          list.appendChild(item);
+        }
+    }
+
+    async function renderEvidence(file) {
+
+      // Clear both lists after confirming a file was selected.
+      selectedDocuments.replaceChildren();
+      excludedDocuments.replaceChildren();
+      rawEvidence.textContent = "";
+
+      try {
+        const rawText = await file.text();
+        const data = JSON.parse(rawText);
+        if (
+          typeof data?.identity_id !== "string" ||
+          typeof data.retrieval_query !== "string" ||
+          !Array.isArray(data.documents) ||
+          !Array.isArray(data.exclusions)
+        ) {
+          throw new Error("Expected a Lab 4 evidence file.");
+        }
+
+        summary.textContent = [
+          `File: ${file.name}`,
+          `Identity: ${data.identity_id}`,
+          `Query: ${data.retrieval_query}`,
+          `Selected documents: ${data.documents.length}`,
+          `Excluded entries: ${data.exclusions.length}`
+        ].join("\n");
+
+        // 2. Fill both lists after the summary, while still inside try.
+
+        const orderedDocuments = [...data.documents].sort(
+          (first, second) => first.assembly_order - second.assembly_order
+        );
+
+        renderList(
+          selectedDocuments,
+          orderedDocuments.map(doc => `${doc.document_id} (v${doc.version})`),
+          "No documents selected."
+        );
+
+        renderList(
+          excludedDocuments,
+          data.exclusions.map(doc => `${doc.document_id} (v${doc.version}) — ${doc.reason_code}`),
+          "No documents excluded."
+        );
+        rawEvidence.textContent = rawText;
+      } catch (error) {
+        summary.textContent = `Could not load evidence: ${error.message}`;
+      }
+    }
+
+    evidence.addEventListener("change", () => {
+      const files = Array.from(evidence.files);
+      if (files.length === 0) return;
+
+      experiment.replaceChildren();
+
+      files.forEach((file, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = file.name;
+        experiment.appendChild(option);
+      });
+
+      experiment.disabled = false;
+      experiment.selectedIndex = 0;
+      renderEvidence(files[0]);
+    });
+
+    experiment.addEventListener("change", () => {
+      const file = evidence.files[Number(experiment.value)];
+      if (file) renderEvidence(file);
+    });
+  </script>
+</body>
+</html>
