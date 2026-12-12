@@ -68,7 +68,7 @@ Clone the repository and navigate to the project directory.
 
 ```bash
 git clone <repository-url>
-cd cd ai-appsec-lab
+cd ai-appsec-lab
 ```
 
 ### macOS and Linux
