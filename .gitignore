@@ -8,3 +8,6 @@ artifacts/private/
 .DS_Store
 *.egg-info/
 .venv-check/
+.env.*
+!.env.example
+/.codex/auth.json
