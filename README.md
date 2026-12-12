@@ -44,7 +44,7 @@ See [Architecture](docs/architecture.md) and
 | 2 | Architecture and Threat Modeling | Complete |
 | 3 | Bounded LangGraph Agent | Complete |
 | 4 | Synthetic Retrieval and Context Provenance | Complete |
-| 4 Extension | AI AppSec Lab Explorer | Planned |
+| 4 Extension | AI AppSec Lab Explorer | Complete |
 | 5 | Memory and Persistent State | Planned |
 | 6 | OpenTelemetry Instrumentation | Planned |
 | 7 | Deterministic Policy Enforcement | Planned |
