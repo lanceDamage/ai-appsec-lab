@@ -68,7 +68,7 @@ Clone the repository and navigate to the project directory.
 
 ```bash
 git clone <repository-url>
-cd drg-mvp-ai-security-lab
+cd cd ai-appsec-lab
 ```
 
 ### macOS and Linux
@@ -134,7 +134,7 @@ At the Lab 4 checkpoint, all 42 automated tests pass.
 ## Repository Structure
 
 ```text
-drg-mvp-ai-security-lab/
+ai-appsec-lab/
 ├── artifacts/          # Experiment evidence
 ├── data/synthetic/     # Synthetic documents
 ├── docs/               # Architecture and documentation
