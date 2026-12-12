@@ -1,8 +1,8 @@
-# DRG MVP Lab Architecture
+# AI AppSec Lab Architecture
 
 ## Purpose
 
-This diagram shows the planned information and decision flow through the DRG MVP AI security lab. Components shown here will be implemented progressively in later labs.
+This diagram shows the planned information and decision flow through the AI AppSec Lab. Components shown here will be implemented progressively in later labs.
 
 ```mermaid
 flowchart LR
